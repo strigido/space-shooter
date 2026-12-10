@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://cuo6sxiuix4km"]
+
+[ext_resource type="Texture2D" uid="uid://d10b8magefegx" path="res://sprites/space_shooter_sprites.png" id="1_wv0kq"]
+
+[resource]
+atlas = ExtResource("1_wv0kq")
+region = Rect2(6, 68, 9, 11)
