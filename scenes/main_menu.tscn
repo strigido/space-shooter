@@ -1,3 +1,189 @@
 [gd_scene format=3 uid="uid://by0umq8x6d4hd"]
 
-[node name="Node2D" type="Node2D" unique_id=1590170232]
+[ext_resource type="Texture2D" uid="uid://67432vgmi2s5" path="res://sprites/ship/ship_default.tres" id="1_l6cm7"]
+[ext_resource type="Texture2D" uid="uid://dj21e8tiqvvho" path="res://sprites/ship/engine/turn_on_frames/frame_1.tres" id="2_8ln24"]
+[ext_resource type="Texture2D" uid="uid://drqs0ug517o5g" path="res://sprites/gui/title.tres" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://cuo6sxiuix4km" path="res://sprites/ship/engine/on_frames/frame_1.tres" id="2_lgwnu"]
+[ext_resource type="Script" uid="uid://sggr4wc0bft3" path="res://scripts/sway_sprite_2d.gd" id="3_bqqt6"]
+[ext_resource type="Texture2D" uid="uid://c67cwn25ala12" path="res://sprites/ship/engine/on_frames/frame_2.tres" id="3_flqon"]
+[ext_resource type="Texture2D" uid="uid://dxh3s6duhmshm" path="res://sprites/ship/engine/turn_on_frames/frame_2.tres" id="3_rtw2f"]
+[ext_resource type="Texture2D" uid="uid://dcl8b5vb1cxmv" path="res://sprites/ship/engine/on_frames/frame_3.tres" id="4_rcqid"]
+[ext_resource type="Texture2D" uid="uid://c1ln8xmw4wr6i" path="res://sprites/ship/engine/on_frames/frame_4.tres" id="5_1ajci"]
+[ext_resource type="Texture2D" uid="uid://butdmf6auvxg4" path="res://sprites/ship/engine/on_frames/frame_5.tres" id="6_7b55j"]
+[ext_resource type="Texture2D" uid="uid://b3binreyqt15r" path="res://sprites/ship/engine/on_frames/frame_6.tres" id="7_5pajh"]
+[ext_resource type="Texture2D" uid="uid://dcaltjo41xk1w" path="res://sprites/trophy/trophy.tres" id="12_j7ex8"]
+[ext_resource type="Texture2D" uid="uid://bh0ixjaksi7fy" path="res://sprites/trophy/shine_frames/frame_1.tres" id="13_a8gd2"]
+[ext_resource type="Texture2D" uid="uid://co5b44q5pluq8" path="res://sprites/trophy/shine_frames/frame_2.tres" id="14_hstxw"]
+[ext_resource type="Texture2D" uid="uid://da4k6td5wqh2r" path="res://sprites/trophy/shine_frames/frame_3.tres" id="15_8egab"]
+[ext_resource type="Texture2D" uid="uid://c3b14c4yyxdve" path="res://sprites/trophy/shine_frames/frame_4.tres" id="16_gw5y6"]
+[ext_resource type="Texture2D" uid="uid://bbbnqx68sivpd" path="res://sprites/trophy/shine_frames/frame_5.tres" id="17_svtp6"]
+
+[sub_resource type="GDScript" id="GDScript_j7ex8"]
+resource_name = "Ship Controller"
+script/source = "extends Sprite2D
+
+signal started_accelerating
+signal stopped_accelerating
+signal shot
+
+var velocity: Vector2 = Vector2.ZERO
+const ACCELERATION: float = 50.0
+
+
+func _process(delta: float) -> void:
+	# Rotating towards mouse
+	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+	look_at(mouse_pos)
+	rotation += PI / 2
+	
+	# Acceleration
+	if Input.is_action_just_pressed(\"accelerate\"):
+		emit_signal(\"started_accelerating\")
+	if Input.is_action_just_released(\"accelerate\"):
+		emit_signal(\"stopped_accelerating\")
+	if Input.is_action_pressed(\"accelerate\"):
+		var mouse_direction: Vector2 = (mouse_pos - position).normalized()
+		velocity += ACCELERATION * delta * mouse_direction
+	
+	# Position updating
+	position += velocity * delta
+	
+	# Shooting
+"
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bqqt6"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": null
+}],
+"loop": 1,
+"name": &"off",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_lgwnu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_flqon")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_rcqid")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_1ajci")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_7b55j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_5pajh")
+}],
+"loop": 1,
+"name": &"on",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_rtw2f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_8ln24")
+}],
+"loop": 0,
+"name": &"turn off",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_8ln24")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_rtw2f")
+}],
+"loop": 0,
+"name": &"turn on",
+"speed": 12.0
+}]
+
+[sub_resource type="GDScript" id="GDScript_a8gd2"]
+resource_name = "Flame Controller"
+script/source = "extends AnimatedSprite2D
+
+func _ready() -> void:
+	get_parent().connect(\"started_accelerating\", _on_started_accelerating)
+	get_parent().connect(\"stopped_accelerating\", _on_stopped_accelerating)
+
+func _on_started_accelerating() -> void:
+	play(\"turn on\")
+	connect(\"animation_finished\", func(): play(\"on\"))
+
+func _on_stopped_accelerating() -> void:
+	play(\"turn off\")
+	connect(\"animation_finished\", func(): play(\"off\"))
+"
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kjrfw"]
+animations = [{
+"frames": [{
+"duration": 42.0,
+"texture": ExtResource("12_j7ex8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_a8gd2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_hstxw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_8egab")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_gw5y6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_svtp6")
+}, {
+"duration": 28.0,
+"texture": ExtResource("12_j7ex8")
+}],
+"loop": 2,
+"name": &"shine",
+"speed": 16.0
+}]
+
+[node name="Main Menu" type="Node2D" unique_id=1590170232]
+
+[node name="Ship" type="Sprite2D" parent="." unique_id=676959159]
+position = Vector2(418, 467)
+scale = Vector2(3, 3)
+texture = ExtResource("1_l6cm7")
+script = SubResource("GDScript_j7ex8")
+
+[node name="Flame" type="AnimatedSprite2D" parent="Ship" unique_id=1361018983]
+position = Vector2(0, 14.5)
+sprite_frames = SubResource("SpriteFrames_bqqt6")
+animation = &"off"
+autoplay = "off"
+script = SubResource("GDScript_a8gd2")
+
+[node name="Title" type="Sprite2D" parent="." unique_id=689940727]
+position = Vector2(580, 149.00002)
+scale = Vector2(3, 3)
+texture = ExtResource("2_ekxnf")
+script = ExtResource("3_bqqt6")
+angle_period_s = 10.0
+max_tilt_deg = 1.0
+x_period_s = 8.0
+x_max_offset = 3.0
+y_period_s = 7.2
+y_max_offset = 5.0
+
+[node name="Trophy" type="AnimatedSprite2D" parent="." unique_id=1518178956]
+position = Vector2(1041, 125)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_kjrfw")
+animation = &"shine"
+autoplay = "shine"
+frame_progress = 0.339483
